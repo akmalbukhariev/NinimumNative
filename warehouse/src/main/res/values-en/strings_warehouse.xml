@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="LoginLocked">Login is locked for 15 minutes. Try again later.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MAUI Resources/AppIcon/appiconfg.svg (128 canvas), shrunk to 55% around the centre like ForegroundScale="0.55". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="128" android:viewportHeight="128">
+    <group android:translateX="28.8" android:translateY="28.8" android:scaleX="0.55" android:scaleY="0.55">
+        <path android:fillColor="#FFFFFF" android:pathData="M24,104V44L64,20l40,24v60H24zm12,-12h56V51L64,34 36,51v41z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M46,62h36v10H46zm0,18h36v12H46z"/>
+    </group>
+</vector>

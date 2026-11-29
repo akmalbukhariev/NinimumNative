@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ninimum Delivery truck, same shapes as the MAUI Resources/AppIcon/appiconfg.svg (512 canvas, translate 51.2 + scale 0.8). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <group android:translateX="51.2" android:translateY="51.2" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:fillColor="#FF4545" android:pathData="M106,170h205a30,30 0,0 1,30 30v90a30,30 0,0 1,-30 30h-205a30,30 0,0 1,-30 -30v-90a30,30 0,0 1,30 -30z"/>
+        <path android:fillColor="#FF4545" android:pathData="M341,210h55l48,61v49H341z"/>
+        <path android:fillColor="#242424" android:pathData="M118,342a42,42 0,1 0,84 0a42,42 0,1 0,-84 0z"/>
+        <path android:fillColor="#242424" android:pathData="M332,342a42,42 0,1 0,84 0a42,42 0,1 0,-84 0z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M143,342a17,17 0,1 0,34 0a17,17 0,1 0,-34 0z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M357,342a17,17 0,1 0,34 0a17,17 0,1 0,-34 0z"/>
+        <path android:strokeColor="#FF4545" android:strokeWidth="26" android:strokeLineCap="round" android:pathData="M112,137h187"/>
+    </group>
+</vector>

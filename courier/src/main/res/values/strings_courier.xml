@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts written in the MAUI courier code (Uzbek-only ones are Uzbek in every language there too) -->
+    <string name="app_name">NinimumGo</string>
+    <string name="ClaimBatchTitle">Buyurtmalarni olish</string>
+    <string name="ClaimBatchMessage">%1$d ta buyurtmani birga yetkazish uchun olasizmi?</string>
+    <string name="UzYes">Ha</string>
+    <string name="UzNo">Yo‘q</string>
+    <string name="DeclineTitle">Taklifni rad etish</string>
+    <string name="DeclineMessage">%1$s buyurtmasini rad etasizmi? U boshqa kuryerga taklif qilinadi.</string>
+    <string name="DeclineButton">Rad etish</string>
+    <string name="StartRouteTitle">Yetkazishni boshlash</string>
+    <string name="StartRouteMessage">%1$d ta buyurtma uchun yetkazish yo‘lini boshlaysizmi?</string>
+    <string name="StartRouteAccept">Boshlash</string>
+    <string name="StartRouteCancel">Bekor qilish</string>
+    <string name="MapTitle">Xarita</string>
+    <string name="MapNoCoordinates">Buyurtmalarda koordinata mavjud emas.</string>
+    <string name="SelectedCount">Tanlandi: %1$d</string>
+    <string name="PickOrdersHint">Bir safarda olib ketadigan buyurtmalaringizni belgilang.</string>
+    <string name="ClaimSelected">Tanlangan buyurtmalarni olish</string>
+    <string name="RouteOnMap">Xaritada yo‘l</string>
+    <string name="RouteHint">Raqamlar tavsiya etilgan yetkazish tartibini ko‘rsatadi. 1-buyurtmadan boshlang.</string>
+    <string name="StartRoute">Yetkazish yo‘lini boshlash</string>
+    <string name="TrackingNotification">Ish vaqti: joylashuv yozilmoqda</string>
+    <string name="TrackingChannel">Ish vaqti (joylashuv)</string>
+    <string name="TrackingChannelDescription">Ish vaqtida joylashuv yozilayotganini ko‘rsatadi</string>
+    <string name="PushChannel">Buyurtmalar</string>
+    <string name="JobPrice">%1$s so\'m</string>
+    <string name="ProductPrice">%1$s so‘m</string>
+    <string name="RefundPrice">%1$s so‘m</string>
+    <string name="WorkerIdLine">ID: %1$s</string>
+    <string name="Quantity">x%1$d</string>
+    <string name="LoginLocked">15 daqiqa bloklandi. Keyinroq qayta urinib ko‘ring.</string>
+    <string name="OfferNotice">Yangi yetkazish taklifi. Muddat tugashidan oldin qabul qiling.</string>
+    <string name="ServerCode_PARTIAL_RETURN_ALREADY_SAVED">Qisman qaytarish allaqachon saqlangan.</string>
+    <string name="ServerCode_PARTIAL_RETURN_INVALID">Qaytariladigan mahsulot va sonini tekshiring.</string>
+    <string name="ServerCode_PARTIAL_RETURN_UNAVAILABLE">Bu buyurtmada qisman qaytarish mumkin emas.</string>
+    <string name="ServerCode_RETURN_PHOTO_ALREADY_SAVED">Rasm allaqachon saqlangan.</string>
+    <string name="ServerCode_RETURN_PHOTO_INVALID">Rasm noto‘g‘ri. JPEG yoki PNG rasm tanlang.</string>
+    <string name="ServerCode_RETURN_PHOTO_REQUIRED">Rasm qo‘shing.</string>
+    <string name="ServerCode_RETURN_PHOTO_TOO_LARGE">Rasm juda katta.</string>
+    <string name="ServerCode_RETURN_REASON_REQUIRED">Sababni yozing.</string>
+    <string name="ServerCode_SESSION_REPLACED">Boshqa qurilmada kirildi. Qaytadan kiring.</string>
+</resources>

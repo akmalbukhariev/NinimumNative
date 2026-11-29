@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts the MAUI warehouse code picks by language. -->
+    <string name="LoginLocked">15 daqiqa bloklandi. Keyinroq qayta urinib ko‘ring.</string>
+    <string name="PushChannel">Buyurtmalar</string>
+</resources>

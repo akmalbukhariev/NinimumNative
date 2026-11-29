@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts the MAUI courier code translates -->
+    <string name="LoginLocked">Login is locked for 15 minutes. Try again later.</string>
+    <string name="OfferNotice">New delivery offer. Accept before the deadline.</string>
+    <string name="ServerCode_PARTIAL_RETURN_ALREADY_SAVED">The partial return is already saved.</string>
+    <string name="ServerCode_PARTIAL_RETURN_INVALID">Check the returned products and quantities.</string>
+    <string name="ServerCode_PARTIAL_RETURN_UNAVAILABLE">A partial return isn’t possible for this order.</string>
+    <string name="ServerCode_RETURN_PHOTO_ALREADY_SAVED">The photo is already saved.</string>
+    <string name="ServerCode_RETURN_PHOTO_INVALID">Invalid photo. Choose a JPEG or PNG.</string>
+    <string name="ServerCode_RETURN_PHOTO_REQUIRED">Add a photo.</string>
+    <string name="ServerCode_RETURN_PHOTO_TOO_LARGE">The photo is too large.</string>
+    <string name="ServerCode_RETURN_REASON_REQUIRED">Enter the reason.</string>
+    <string name="ServerCode_SESSION_REPLACED">Signed in on another device. Please sign in again.</string>
+</resources>

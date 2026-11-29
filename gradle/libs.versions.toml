@@ -15,8 +15,15 @@ mapsCompose = "6.4.1"
 playLocation = "21.3.0"
 firebaseBom = "33.13.0"
 gmsServices = "4.4.2"
+exifinterface = "1.3.7"
+zxingEmbedded = "4.3.0"
+fragment = "1.8.5"
 
 [libraries]
+# Newer than the old fragment library Firebase brings along (permission and camera requests need 1.3+).
+androidx-fragment = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment" }
+zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxingEmbedded" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

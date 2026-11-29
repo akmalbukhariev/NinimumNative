@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts the MAUI courier code translates -->
+    <string name="LoginLocked">Вход заблокирован на 15 минут. Повторите позже.</string>
+    <string name="OfferNotice">Новое предложение доставки. Примите до окончания срока.</string>
+    <string name="ServerCode_PARTIAL_RETURN_ALREADY_SAVED">Частичный возврат уже сохранён.</string>
+    <string name="ServerCode_PARTIAL_RETURN_INVALID">Проверьте товары и количество для возврата.</string>
+    <string name="ServerCode_PARTIAL_RETURN_UNAVAILABLE">Для этого заказа частичный возврат недоступен.</string>
+    <string name="ServerCode_RETURN_PHOTO_ALREADY_SAVED">Фото уже сохранено.</string>
+    <string name="ServerCode_RETURN_PHOTO_INVALID">Неверное фото. Выберите JPEG или PNG.</string>
+    <string name="ServerCode_RETURN_PHOTO_REQUIRED">Добавьте фото.</string>
+    <string name="ServerCode_RETURN_PHOTO_TOO_LARGE">Фото слишком большое.</string>
+    <string name="ServerCode_RETURN_REASON_REQUIRED">Укажите причину.</string>
+    <string name="ServerCode_SESSION_REPLACED">Выполнен вход на другом устройстве. Войдите снова.</string>
+</resources>

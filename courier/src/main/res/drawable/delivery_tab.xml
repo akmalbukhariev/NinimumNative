@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MAUI Resources/Images/delivery_tab.svg (truck), same coordinates; tinted red/grey by the tab bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4,5h9a1,1 0,0 1,1 1v10a1,1 0,0 1,-1 1h-9a1,1 0,0 1,-1 -1v-10a1,1 0,0 1,1 -1z"/>
+    <path android:strokeColor="#000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M14,9h4l3,4v4h-7M3,17h2m4,0h6m4,0h2"/>
+    <path android:strokeColor="#000000" android:strokeWidth="1.8" android:pathData="M5,18a2,2 0,1 0,4 0a2,2 0,1 0,-4 0z"/>
+    <path android:strokeColor="#000000" android:strokeWidth="1.8" android:pathData="M15,18a2,2 0,1 0,4 0a2,2 0,1 0,-4 0z"/>
+</vector>
