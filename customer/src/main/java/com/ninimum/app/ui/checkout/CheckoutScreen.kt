@@ -90,7 +90,7 @@ fun CheckoutScreen(vm: CheckoutViewModel = viewModel()) {
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 SectionLabel(stringResource(R.string.DeliveryAddress))
-                AddressBox(vm.address, onClick = { nav.navigate(R_.Address) })
+                AddressBox(vm.address, onClick = { checkout.let { AppState.addressStart = AppState.PickedAddress(it.address, it.latitude ?: 0.0, it.longitude ?: 0.0) }; nav.navigate(R_.Address) })
                 SectionLabel(stringResource(R.string.Products))
                 ProductsBox(checkout.lines)
                 SectionLabel(stringResource(R.string.OrderDetails))

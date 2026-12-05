@@ -1,5 +1,6 @@
 package com.ninimum.app.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.ninimum.app.ui.cart.CartTab
 import com.ninimum.app.ui.orders.orderStatusText
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -150,6 +151,16 @@ fun MainScreen() {
 // ---------------------------------------------------------------- paged product grid
 
 /** Loads 20 products at a time; the next page starts 6 items before the end (as in the MAUI lists). */
+/** Lists of the main page that outlive a visit to another page (scoped to the main page's back-stack entry). */
+class ShopKeep : androidx.lifecycle.ViewModel() {
+    val banners = mutableStateOf<List<Banner>>(emptyList())
+    val home = Pager { AppState.shop.products(AppState.userId, null, it) }
+    val categories = mutableStateOf<List<Category>?>(null)
+    val selectedCategory = mutableStateOf<Category?>(null)
+    private val byCategory = mutableMapOf<Long?, Pager>()
+    fun categoryPager(c: Category?) = byCategory.getOrPut(c?.categoryId) { Pager { off -> AppState.shop.products(AppState.userId, c?.categoryId, off) } }
+}
+
 class Pager(private val load: suspend (offset: Int) -> ApiResult<List<Product>>) {
     val items = mutableStateListOf<Product>()
     val liked = mutableStateMapOf<Long, Boolean>()
@@ -204,8 +215,10 @@ fun ProductGrid(pager: Pager, header: LazyGridScope.() -> Unit = {}, empty: Stri
 @Composable
 fun HomeTab(openCatalog: () -> Unit) {
     val nav = LocalNav.current
-    var banners by remember { mutableStateOf<List<Banner>>(emptyList()) }
-    val pager = remember { Pager { AppState.shop.products(AppState.userId, null, it) } }
+    // Kept in a ViewModel of the main page, so coming back (or swiping back) shows the list at once instead of reloading it.
+    val keep: ShopKeep = androidx.lifecycle.viewmodel.compose.viewModel()
+    var banners by keep.banners
+    val pager = keep.home
     val grid = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     suspend fun load() { banners = AppState.shop.banners().data.orEmpty(); pager.reset() }
@@ -224,7 +237,7 @@ fun HomeTab(openCatalog: () -> Unit) {
                 item(span = { GridItemSpan(2) }) {
                     Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         MauiSearchBar { nav.navigate(R_.Search) }
-                        if (banners.isNotEmpty()) BannerCarousel(banners) { b ->
+                        if (banners.isNotEmpty()) BannerCarousel(banners, onOpen = { b -> b.productId?.let { nav.navigate(R_.product(it)) } }) { b ->
                             // "Sotib olish": straight to checkout with this product (MAUI OnPurchaseBanner).
                             if (requireLogin(nav)) scope.launch {
                                 val p = b.productId?.let { AppState.shop.product(AppState.userId, it).data } ?: return@launch
@@ -255,27 +268,36 @@ fun MauiSearchBar(onClick: () -> Unit) {
 
 /** MAUI AdBannerView: red gradient cards (190 high, radius 30), white title, grey "Sotib olish" pill, picture right, dots below. */
 @Composable
-fun BannerCarousel(banners: List<Banner>, onBuy: (Banner) -> Unit) {
+fun BannerCarousel(banners: List<Banner>, onOpen: (Banner) -> Unit = {}, onBuy: (Banner) -> Unit) {
     val ps = rememberPagerState { banners.size }
     LaunchedEffect(banners.size) { while (banners.size > 1) { kotlinx.coroutines.delay(4000); ps.animateScrollToPage((ps.currentPage + 1) % banners.size) } }
-    Column {
-        HorizontalPager(ps, Modifier.fillMaxWidth().height(200.dp)) { i ->
-            val b = banners[i]
-            Row(Modifier.padding(horizontal = 2.dp).fillMaxWidth().height(190.dp).clip(RoundedCornerShape(30.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFFF4747), Color(0xFFFF666F))))
-                .padding(start = 24.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(b.shortDescription ?: b.name.orEmpty(), color = Color.White, fontSize = 21.sp, fontFamily = MauiFont.SfBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xFFF2F2F2)).clickable { onBuy(b) }.padding(horizontal = 14.dp, vertical = 6.dp)) {
-                        Text(stringResource(R.string.Buy), color = Color(0xFF252B33), fontSize = 17.sp, fontFamily = MauiFont.SfBold)
+    // Pictures from the web admin are 1240 × 340; when every banner has one, the strip keeps that shape (like iPhone and the website).
+    val allPictures = banners.all { !it.bannerImage.isNullOrBlank() }
+    BoxWithConstraints {
+        val cardHeight = if (allPictures) (maxWidth - 4.dp) * 340f / 1240f else 190.dp
+        Column {
+            HorizontalPager(ps, Modifier.fillMaxWidth().height(cardHeight + 10.dp)) { i ->
+                val b = banners[i]
+                if (!b.bannerImage.isNullOrBlank()) {
+                    coil.compose.AsyncImage(model = imageUrl(b.bannerImage), contentDescription = b.name, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.padding(horizontal = 2.dp).fillMaxWidth().height(cardHeight).clip(RoundedCornerShape(if (allPictures) 16.dp else 30.dp))
+                            .background(Color(0xFFF3F4F6)).clickable { Haptics.like(); onOpen(b) })
+                } else Row(Modifier.padding(horizontal = 2.dp).fillMaxWidth().height(190.dp).clip(RoundedCornerShape(30.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFFF4747), Color(0xFFFF666F))))
+                    .clickable { onOpen(b) }.padding(start = 24.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(b.shortDescription ?: b.name.orEmpty(), color = Color.White, fontSize = 21.sp, fontFamily = MauiFont.SfBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xFFF2F2F2)).clickable { onBuy(b) }.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                            Text(stringResource(R.string.Buy), color = Color(0xFF252B33), fontSize = 17.sp, fontFamily = MauiFont.SfBold)
+                        }
+                    }
+                    Box(Modifier.weight(0.8f), contentAlignment = Alignment.Center) {
+                        coil.compose.AsyncImage(model = imageUrl(b.imageUrl), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.size(width = 145.dp, height = 165.dp))
                     }
                 }
-                Box(Modifier.weight(0.8f), contentAlignment = Alignment.Center) {
-                    coil.compose.AsyncImage(model = imageUrl(b.imageUrl), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.size(width = 145.dp, height = 165.dp))
-                }
             }
-        }
-        Row(Modifier.align(Alignment.CenterHorizontally).offset(y = (-23).dp).clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)).background(Color.White).padding(start = 10.dp, top = 6.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            repeat(banners.size) { i -> Box(Modifier.width(if (i == ps.currentPage) 30.dp else 12.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(if (i == ps.currentPage) MauiColor.Red else Color(0xFFDADADA))) }
+            Row(Modifier.align(Alignment.CenterHorizontally).offset(y = if (allPictures) 2.dp else (-23).dp).clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)).background(Color.White).padding(start = 10.dp, top = 6.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(banners.size) { i -> Box(Modifier.width(if (i == ps.currentPage) 30.dp else 12.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(if (i == ps.currentPage) MauiColor.Red else Color(0xFFDADADA))) }
+            }
         }
     }
 }
@@ -313,13 +335,14 @@ fun CatalogTab() {
     val nav = LocalNav.current
     val lang = Language.get(LocalContext.current)
     val scope = rememberCoroutineScope()
-    var all by remember { mutableStateOf<List<Category>?>(null) }
+    val keep: ShopKeep = androidx.lifecycle.viewmodel.compose.viewModel()
+    var all by keep.categories
     var failed by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<Category?>(null) }
-    val pager = remember(selected) { Pager { off -> AppState.shop.products(AppState.userId, selected?.categoryId, off) } }
+    var selected by keep.selectedCategory
+    val pager = remember(selected) { keep.categoryPager(selected) }
     suspend fun load() { val r = AppState.shop.categories(); failed = !r.ok; all = r.data.orEmpty().filter { it.categoryId > 0 }; if (selected == null) selected = all!!.firstOrNull() }
-    LaunchedEffect(Unit) { load() }
-    LaunchedEffect(pager) { if (selected != null) pager.reset() }
+    LaunchedEffect(Unit) { if (all == null) load() }
+    LaunchedEffect(pager) { if (selected != null && pager.items.isEmpty()) pager.reset() }
     val grid = rememberLazyGridState()
     val nearEnd by remember { derivedStateOf { (grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= grid.layoutInfo.totalItemsCount - 4 } }
     LaunchedEffect(nearEnd) { if (nearEnd && pager.items.isNotEmpty()) pager.more() }

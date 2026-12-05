@@ -1,0 +1,7 @@
+Ninimum/Core/Secrets.swift
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+build26/
+NinimumUITests/*.xcresult

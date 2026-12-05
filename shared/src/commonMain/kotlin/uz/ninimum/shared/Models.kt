@@ -73,6 +73,8 @@ data class Banner(
     val price: Double? = null,
     @SerialName("subscription_price") val subscriptionPrice: Double? = null,
     @SerialName("image_url") val imageUrl: String? = null,
+    /** Designed picture uploaded in web admin (1240 × 340); shown full width instead of the red card. */
+    @SerialName("banner_image") val bannerImage: String? = null,
 )
 
 @Serializable data class ReviewImage(val id: Long? = null, @SerialName("image_url") val imageUrl: String? = null)

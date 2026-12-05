@@ -300,7 +300,7 @@ fun RegisterScreen(phone: String, code: String) {
                 GrayText(stringResource(R.string.ToUseAllFeaturesOfThisAppPlease))
                 MauiInput(first, { first = it }, title = stringResource(R.string.FirstName_231ae8), required = true, leftIcon = "ic_user.png")
                 MauiInput(last, { last = it }, title = stringResource(R.string.LastName_f40b4b), leftIcon = "ic_user.png")
-                MauiInput(address?.address.orEmpty(), {}, title = stringResource(R.string.Address), required = true, leftIcon = "ic_location.png", readOnly = true, onTap = { nav.navigate(R_.Address) })
+                MauiInput(address?.address.orEmpty(), {}, title = stringResource(R.string.Address), required = true, leftIcon = "ic_location.png", readOnly = true, onTap = { AppState.addressStart = address; nav.navigate(R_.Address) })
                 MauiInput(password, { password = it }, title = stringResource(R.string.Password), required = true, leftIcon = "ic_lock.png", password = true)
                 MauiInput(repeat, { repeat = it }, title = stringResource(R.string.RepeatPassword_b7aca1), required = true, leftIcon = "ic_lock.png", password = true)
                 if (ref?.promoMode == true) MauiInput(promo, { promo = it.uppercase().trim() }, title = l("Promo kod (ixtiyoriy)", "Промокод (необязательно)", "Promo code (optional)"), leftIcon = "ic_user.png")
@@ -368,76 +368,3 @@ fun ForgotPasswordScreen(phone: String) {
     if (sent) MauiAlert(stringResource(R.string.Information), stringResource(R.string.ATemporaryPasswordWasSentToYourPhone)) { nav.popBackStack() }
 }
 
-/**
- * MAUI AddressPage: map with the "Qashqadaryo • Shahrisabz" chip, red centre pin, round ➤ my-location button and the
- * white bottom panel (search field + "Xarita", hint, "Mening joylashuvim", red "Saqlash").
- */
-@SuppressLint("MissingPermission")
-@OptIn(kotlinx.coroutines.FlowPreview::class)
-@Composable
-fun AddressPickerScreen() {
-    val nav = LocalNav.current
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val start = AppState.user.value?.let { u -> if (u.latitude != null && u.longitude != null && Geo.inArea(u.latitude!!, u.longitude!!)) LatLng(u.latitude!!, u.longitude!!) else null } ?: LatLng(39.0578, 66.8342)
-    val camera = rememberCameraPositionState { position = CameraPosition.fromLatLngZoom(start, 16f) }
-    var text by remember { mutableStateOf("") }
-    var picked by remember { mutableStateOf<AppState.PickedAddress?>(null) }
-    var outside by remember { mutableStateOf(false) }
-    var userMoved by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        snapshotFlow { camera.isMoving to camera.position.target }.debounce(450).collect { (moving, t) ->
-            if (!moving && userMoved) {
-                outside = !Geo.inArea(t.latitude, t.longitude)
-                if (!outside) { val a = Geo.address(t.latitude, t.longitude); if (a.isNotBlank()) { text = a; picked = AppState.PickedAddress(a, t.latitude, t.longitude) } } else picked = null
-            }
-        }
-    }
-    fun myLocation() = LocationServices.getFusedLocationProviderClient(ctx).lastLocation.addOnSuccessListener { loc ->
-        if (loc != null) scope.launch { userMoved = true; camera.animate(CameraUpdateFactory.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 17f)) } else toast(ctx.getString(R.string.CouldNotDetermineYourCurrentLocation))
-    }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) myLocation() }
-    fun locate() { if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) myLocation() else permission.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
-    fun search() = scope.launch { Geo.search(text)?.let { userMoved = true; camera.animate(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 17f)) } ?: toast(ctx.getString(R.string.AddressNotFound)) }
-    LaunchedEffect(camera.isMoving) { if (camera.isMoving) userMoved = true }
-    Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
-        PageHeader(stringResource(R.string.DeliveryAddress), onBack = { nav.popBackStack() }, modifier = Modifier.height(50.dp))
-        Box(Modifier.weight(1f)) {
-            GoogleMap(Modifier.fillMaxSize(), cameraPositionState = camera, properties = MapProperties(isMyLocationEnabled = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED),
-                uiSettings = MapUiSettings(zoomControlsEnabled = false, myLocationButtonEnabled = false))
-            Box(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xEEFFFFFF)).border(1.dp, Color(0xFFE7E7E7), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 7.dp)) {
-                Text("Qashqadaryo • Shahrisabz", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MauiColor.Title)
-            }
-            // Centre pin: red 44 circle with a white 14 dot and a 3×24 stick, its tip on the map centre.
-            Box(Modifier.align(Alignment.Center).offset(y = (-29).dp), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.padding(top = 34.dp).width(3.dp).height(24.dp).background(MauiColor.Red))
-                Box(Modifier.size(44.dp).clip(CircleShape).background(MauiColor.Red), contentAlignment = Alignment.Center) { Box(Modifier.size(14.dp).clip(CircleShape).background(Color.White)) }
-            }
-            Box(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp).size(58.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Color.White).clickable { locate() }, contentAlignment = Alignment.Center) {
-                Text("➤", Modifier.rotate(-45f), fontSize = 30.sp, color = MauiColor.Title)
-            }
-        }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.White).navigationBarsPadding().imePadding().padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.align(Alignment.CenterHorizontally).width(54.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFBDBDBD)))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFEDEDF0)).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-                    if (text.isEmpty()) Text(stringResource(R.string.WhereShouldTheOrderBeDelivered) + " *", fontSize = 17.sp, color = Color(0xFF8F8F99))
-                    BasicTextField(text, { text = it }, singleLine = true, textStyle = TextStyle(fontSize = 17.sp, color = MauiColor.Title), cursorBrush = SolidColor(MauiColor.Red),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { search() }), modifier = Modifier.fillMaxWidth())
-                }
-                Text(stringResource(R.string.Map), Modifier.width(80.dp).clickable { search() }, fontSize = 17.sp, color = Color(0xFF111111), textAlign = TextAlign.Center)
-            }
-            Text(stringResource(R.string.QashqadaryoDistrictStreetHouseOrNearbyLandmark), fontSize = 16.sp, color = Color(0xFF8F8F99))
-            Row(Modifier.fillMaxWidth().height(56.dp).clickable { locate() }, verticalAlignment = Alignment.CenterVertically) {
-                Text("➤", Modifier.width(40.dp).rotate(-45f), fontSize = 28.sp, color = MauiColor.Title)
-                Text(stringResource(R.string.MyLocation), Modifier.weight(1f), fontSize = 19.sp, color = MauiColor.Title)
-                Text("›", fontSize = 34.sp, color = Color(0xFF8F8F99))
-            }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE5E5E5)))
-            if (outside) Text(stringResource(R.string.DeliveryIsNotAvailableHereYetChooseAnother).replace("\\n", "\n"), fontSize = 16.sp, color = Color(0xFFB00000))
-            if (picked != null && !outside) Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(12.dp)).background(MauiColor.Red).clickable {
-                AppState.pickedAddress.value = picked; nav.popBackStack()
-            }, contentAlignment = Alignment.Center) { Text(stringResource(R.string.Save), fontSize = 17.sp, color = Color.White) }
-        }
-    }
-}

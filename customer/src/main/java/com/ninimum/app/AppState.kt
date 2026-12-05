@@ -52,6 +52,8 @@ object AppState {
     /** Picked on the map page; read by the page that opened it. */
     data class PickedAddress(val address: String, val latitude: Double, val longitude: Double)
     val pickedAddress = MutableStateFlow<PickedAddress?>(null)
+    /** The address the map page opens on (checkout's current address, or the one picked earlier at registration). */
+    var addressStart: PickedAddress? = null
 
     object Pages { const val Cart = "cart"; const val Orders = "orders"; const val Home = "home"; const val Favorites = "favorites" }
 }
