@@ -21,8 +21,8 @@ android {
         applicationId = "com.ninimum.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2          // MAUI app is 1.0 (1); the update must be higher
-        versionName = "2.0.0"
+        versionCode = 3          // 2.0.0 was 2 (MAUI 1.0 was 1); each update must be higher
+        versionName = "2.1.0"
     }
     buildTypes {
         release {

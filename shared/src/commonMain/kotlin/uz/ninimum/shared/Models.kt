@@ -46,11 +46,30 @@ data class Product(
     @SerialName("cart_id") val cartId: Long? = null,
     val quantity: Int? = null,
     @SerialName("image_url") val imageUrl: String? = null,
+    // Colour / size variants: the group, this one's name, and (product page) every variant of the group.
+    @SerialName("variant_group_id") val variantGroupId: Long? = null,
+    @SerialName("variant_label") val variantLabel: String? = null,
+    val variants: List<Variant> = emptyList(),
 ) {
+    /** "So'ska (Ko'k)" → "So'ska": cards and the product title show the name without the colour. */
+    val baseName: String get() {
+        val n = name.orEmpty().trim(); val label = variantLabel?.trim()
+        return if (!label.isNullOrEmpty() && n.endsWith(" ($label)")) n.dropLast(label.length + 3).trim() else n
+    }
     val firstImage: String? get() = images.minByOrNull { it.sortOrder ?: 0 }?.imageUrl ?: imageUrl
     val priceInt: Int get() = (price ?: 0.0).toInt()
     val tariffPriceInt: Int get() = (subscriptionPrice ?: 0.0).toInt()
 }
+
+@Serializable
+data class Variant(
+    val id: Long = 0,
+    @SerialName("variant_label") val variantLabel: String? = null,
+    @SerialName("stock_quantity") val stockQuantity: Int? = null,
+    val price: Double? = null,
+    @SerialName("subscription_price") val subscriptionPrice: Double? = null,
+    @SerialName("image_url") val imageUrl: String? = null,
+)
 
 @Serializable
 data class Category(

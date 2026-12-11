@@ -152,7 +152,7 @@ fun ProductCard(p: Product, liked: Boolean, onOpen: () -> Unit, onLike: () -> Un
                 Text(num(p.tariffPriceInt), color = Color.White, fontSize = 13.sp, fontFamily = MauiFont.SfBold)
             }
         }
-        Text(p.name.orEmpty(), color = Color(0xFF222222), fontSize = 14.sp, fontFamily = MauiFont.SfRegular, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable(onClick = onOpen))
+        Text(p.baseName, color = Color(0xFF222222), fontSize = 14.sp, fontFamily = MauiFont.SfRegular, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable(onClick = onOpen))
         Row(Modifier.clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
             val stars = Math.round(p.averageRating ?: 0.0).toInt()
             repeat(5) { MauiImage(if (it < stars) "star.png" else "star_gray.png", Modifier.padding(end = 2.dp).size(14.dp)) }

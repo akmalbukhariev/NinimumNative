@@ -150,7 +150,7 @@ struct ProductCard: View {
                 }
                 .padding(5).background(Color(hex: 0xFF5A52)).clipShape(RoundedRectangle(cornerRadius: 14))
             }
-            Text(product.name ?? "").font(MauiFont.sf(14)).foregroundColor(Color(hex: 0x222222)).lineLimit(2)
+            Text(product.baseName).font(MauiFont.sf(14)).foregroundColor(Color(hex: 0x222222)).lineLimit(2)
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading).tappable(onOpen)
             HStack(spacing: 2) {
                 let stars = Int((product.averageRating ?? 0).rounded())

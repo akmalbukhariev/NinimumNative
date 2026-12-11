@@ -206,4 +206,20 @@ final class WalkThroughTests: XCTestCase {
         swipeFromLeftEdge(); snap("s09-checkout-closed-by-swipe", wait: 2)
         _ = tap(app.buttons["cart-tick"].firstMatch, "cart-untick")
     }
+
+    /// Colour variants: search the test product, open it, see "Rang" buttons (read only).
+    func testVariants() {
+        app.launch()
+        Thread.sleep(forTimeInterval: 6)
+        tab("search")
+        let field = app.textFields.firstMatch
+        if tap(field, "search-field") {
+            field.typeText("Nok pyuresi 100")
+            snap("v01-search", wait: 4)
+            if tap(app.buttons["product-open"].firstMatch, "product-open") {
+                snap("v02-product", wait: 4)
+                app.swipeUp(); snap("v03-product-scrolled", wait: 1.5)
+            }
+        }
+    }
 }

@@ -87,7 +87,11 @@ struct ProductView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(p.name ?? "").font(MauiFont.sf(18, .medium)).foregroundColor(MauiColor.title)
+                    Text(p.baseName).font(MauiFont.sf(18, .medium)).foregroundColor(MauiColor.title)
+                    VariantButtons(product: p) { other in
+                        if !state.path.isEmpty { state.path.removeLast() }
+                        state.path.append(Route.product(other))
+                    }
                     HStack(spacing: 5) {
                         MauiImage("ic_check_circle").frame(width: 20, height: 20)
                         Text(L.t("StockAvailable", stock)).font(MauiFont.sf(17)).foregroundColor(MauiColor.green)

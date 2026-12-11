@@ -63,10 +63,15 @@ struct Product: Decodable, Identifiable, Hashable {
     var cartId: Int64?
     var quantity: Int?
     var imageUrl: String?
+    /// Colour / size variants: the group, this one's name, and (product page) every variant of the group.
+    var variantGroupId: Int64?
+    var variantLabel: String?
+    var variants: [Variant] = []
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
         id = c.int64("id") ?? 0
+        variantGroupId = c.int64("variant_group_id"); variantLabel = c.str("variant_label"); variants = c.list("variants", Variant.self)
         categoryId = c.int64("category_id")
         name = c.str("name"); shortDescription = c.str("short_description")
         storageTemperature = c.str("storage_temperature"); ingredients = c.str("ingredients")
@@ -84,6 +89,22 @@ struct Product: Decodable, Identifiable, Hashable {
     var allImages: [String] { let list = images.sorted { ($0.sortOrder ?? 0) < ($1.sortOrder ?? 0) }.compactMap(\.imageUrl); return list.isEmpty ? [imageUrl].compactMap { $0 } : list }
     var priceInt: Int { Int(price ?? 0) }
     var tariffPriceInt: Int { Int(subscriptionPrice ?? 0) }
+    /// "So'ska (Ko'k)" → "So'ska": cards and the product title show the name without the colour.
+    var baseName: String {
+        let n = (name ?? "").trimmingCharacters(in: .whitespaces)
+        guard let label = variantLabel?.trimmingCharacters(in: .whitespaces), !label.isEmpty, n.hasSuffix(" (\(label))") else { return n }
+        return String(n.dropLast(label.count + 3)).trimmingCharacters(in: .whitespaces)
+    }
+}
+
+struct Variant: Decodable, Identifiable {
+    var id: Int64 = 0
+    var variantLabel: String?
+    var stockQuantity: Int?
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        id = c.int64("id") ?? 0; variantLabel = c.str("variant_label"); stockQuantity = c.int("stock_quantity")
+    }
 }
 
 struct Category: Decodable, Identifiable, Hashable {

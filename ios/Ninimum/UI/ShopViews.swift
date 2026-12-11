@@ -171,7 +171,7 @@ struct CatalogTab: View {
                                 Button { state.path.append(Route.product(p.id)) } label: {
                                     VStack(spacing: 6) {
                                         RemoteImage(path: p.firstImage).frame(height: 100).frame(maxWidth: .infinity)
-                                        Text(p.name ?? "").font(MauiFont.sf(14)).foregroundColor(MauiColor.title).multilineTextAlignment(.center).lineLimit(2)
+                                        Text(p.baseName).font(MauiFont.sf(14)).foregroundColor(MauiColor.title).multilineTextAlignment(.center).lineLimit(2)
                                         Text(num(p.priceInt) + " so’m").font(MauiFont.sf(13, .bold)).foregroundColor(MauiColor.red)
                                     }
                                     .padding(.horizontal, 4).padding(.bottom, 12)

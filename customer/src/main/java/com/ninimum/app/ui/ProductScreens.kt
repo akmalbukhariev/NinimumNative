@@ -143,7 +143,8 @@ fun ProductScreen(id: Long) {
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(product.name.orEmpty(), color = MauiColor.Title, fontSize = 18.sp, fontFamily = MauiFont.SfMedium, letterSpacing = 0.18.sp)
+                    Text(product.baseName, color = MauiColor.Title, fontSize = 18.sp, fontFamily = MauiFont.SfMedium, letterSpacing = 0.18.sp)
+                    VariantButtons(product) { other -> nav.popBackStack(); nav.navigate(R_.product(other)) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         MauiImage("ic_check_circle.png", Modifier.size(20.dp)); Spacer(Modifier.width(5.dp))
                         Text(stringResource(R.string.StockAvailable, stock), color = MauiColor.Green, fontSize = 17.sp, fontFamily = MauiFont.SfRegular)
@@ -294,7 +295,7 @@ fun ReviewsScreen(id: Long) {
     var title by remember { mutableStateOf("") }
     suspend fun load() {
         loading = true; list.clear(); list += AppState.shop.reviews(id, 0, 100).data.orEmpty()
-        title = AppState.shop.product(AppState.userId, id).data?.name.orEmpty()
+        title = AppState.shop.product(AppState.userId, id).data?.baseName.orEmpty()
         eligibility = if (AppState.userId > 0) AppState.shop.reviewEligibility(id).data else null; loading = false
     }
     LaunchedEffect(id) { load() }
@@ -420,7 +421,7 @@ fun QuestionsScreen(id: Long) {
     val list = remember { mutableStateListOf<Question>() }
     var loading by remember { mutableStateOf(true) }
     var title by remember { mutableStateOf("") }
-    LaunchedEffect(id) { list.clear(); list += AppState.shop.questions(id, 0, 100).data.orEmpty(); title = AppState.shop.product(AppState.userId, id).data?.name.orEmpty(); loading = false }
+    LaunchedEffect(id) { list.clear(); list += AppState.shop.questions(id, 0, 100).data.orEmpty(); title = AppState.shop.product(AppState.userId, id).data?.baseName.orEmpty(); loading = false }
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
         PageHeader(stringResource(R.string.ProductQuestions), onBack = { nav.popBackStack() })
         Box(Modifier.weight(1f)) {

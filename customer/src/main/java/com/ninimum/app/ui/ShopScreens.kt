@@ -381,7 +381,7 @@ fun CatalogTab() {
                     items(pager.items, key = { it.id }) { p ->
                         Column(Modifier.clickable { nav.navigate(R_.product(p.id)) }.padding(start = 8.dp, end = 8.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             coil.compose.AsyncImage(imageUrl(p.firstImage), null, Modifier.height(100.dp).fillMaxWidth(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                            Text(p.name.orEmpty(), fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MauiColor.Title, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text(p.baseName, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MauiColor.Title, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             Text(num(p.priceInt) + " so’m", fontSize = 13.sp, color = MauiColor.Red, fontFamily = MauiFont.SfBold)
                         }
                     }
